@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Microservices Main Dashboard</title>
+
+<!-- Bootstrap CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
+
+<style>
+    body {
+        font-family: 'Roboto', sans-serif;
+        background-color: #f1f5f9;
+    }
+    .hero {
+        background-color: #6f42c1;
+        color: white;
+        padding: 40px 20px;
+        border-radius: 10px;
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    .hero h1 { font-weight: bold; }
+    .dashboard-cards .card {
+        transition: transform 0.2s;
+        cursor: pointer;
+    }
+    .dashboard-cards .card:hover {
+        transform: scale(1.05);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    }
+    .card-icon {
+        font-size: 40px;
+        margin-bottom: 10px;
+    }
+</style>
+
+<!-- Optional icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+</head>
+<body>
+
+<div class="container">
+
+    <!-- Hero Section -->
+    <div class="hero">
+        <h1>Microservices Dashboard</h1>
+        <p>Access and manage all microservices from a single dashboard. Click on a card to navigate to the respective service.</p>
+    </div>
+
+    <!-- Dashboard Cards -->
+    <div class="row dashboard-cards g-4 text-center">
+
+        <div class="col-md-3">
+            <div class="card shadow p-4" onclick="location.href='http://localhost:8081/products.html'">
+                <div class="card-icon text-success"><i class="fas fa-box"></i></div>
+                <h5 class="card-title">Products</h5>
+                <p class="card-text">View, add, edit, and delete products.</p>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow p-4" onclick="location.href='http://localhost:8082/orders.html'">
+                <div class="card-icon text-primary"><i class="fas fa-shopping-cart"></i></div>
+                <h5 class="card-title">Orders</h5>
+                <p class="card-text">Manage all orders and order details.</p>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow p-4" onclick="location.href='http://localhost:8083/customers.html'">
+                <div class="card-icon text-info"><i class="fas fa-users"></i></div>
+                <h5 class="card-title">Customers</h5>
+                <p class="card-text">Manage customer data, registration, and login.</p>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow p-4" onclick="location.href='http://localhost:8084/inventory.html'">
+                <div class="card-icon text-warning"><i class="fas fa-warehouse"></i></div>
+                <h5 class="card-title">Inventory</h5>
+                <p class="card-text">Track inventory levels and manage stock.</p>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow p-4" onclick="location.href='http://localhost:8761/'">
+                <div class="card-icon text-danger"><i class="fas fa-server"></i></div>
+                <h5 class="card-title">Eureka Server</h5>
+                <p class="card-text">View all registered microservices and health status.</p>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

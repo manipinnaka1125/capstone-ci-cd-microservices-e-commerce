@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orders Dashboard</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f1f5f9;
+        }
+        .hero {
+            background-color: #ffc107;
+            color: #212529;
+            padding: 40px 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .hero h1 { font-weight: bold; }
+        table th, table td { text-align: center; vertical-align: middle; }
+        #order-form { margin-top: 30px; margin-bottom: 30px; }
+        .btn-refresh { float: right; }
+        .action-btn { margin: 0 3px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- Hero Section -->
+    <div class="hero">
+        <h1>Orders Microservice</h1>
+        <p>This microservice manages all customer orders. You can view, place, update, or delete orders directly from this dashboard.</p>
+    </div>
+
+    <!-- Orders Table -->
+    <div class="card shadow">
+        <div class="card-header">
+            Orders List
+            <button class="btn btn-light btn-sm btn-refresh" onclick="loadOrders()">Refresh</button>
+        </div>
+        <div class="card-body">
+            <table class="table table-striped table-hover table-bordered">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Product ID</th>
+                        <th>Quantity</th>
+                        <th>Total Price</th>
+                        <th>Order Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="orders-table-body">
+                    <!-- Rows inserted dynamically -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Add Order Form -->
+    <div class="card shadow" id="order-form">
+        <div class="card-header">Place New Order</div>
+        <div class="card-body">
+            <form id="addOrderForm">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <input type="number" id="productId" class="form-control" placeholder="Product ID" required>
+                    </div>
+                    <div class="col-md-4">
+                        <input type="number" id="quantity" class="form-control" placeholder="Quantity" required>
+                    </div>
+                    <div class="col-md-4">
+                        <input type="number" step="0.01" id="totalPrice" class="form-control" placeholder="Total Price" required>
+                    </div>
+                </div>
+                <div class="row g-3 mt-3">
+                    <div class="col-md-12 text-end">
+                        <button type="submit" class="btn btn-warning">Place Order</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    let allOrders = [];
+
+    async function loadOrders() {
+        const tbody = document.getElementById('orders-table-body');
+        tbody.innerHTML = '';
+        try {
+            const response = await fetch('/orders'); 
+            const orders = await response.json();
+            allOrders = orders;
+            displayOrders(orders);
+        } catch (error) {
+            console.error('Error loading orders:', error);
+            tbody.innerHTML = `<tr><td colspan="6">Failed to load orders.</td></tr>`;
+        }
+    }
+
+    function displayOrders(orders) {
+        const tbody = document.getElementById('orders-table-body');
+        tbody.innerHTML = '';
+        orders.forEach(order => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${order.id}</td>
+                <td>${order.productId}</td>
+                <td><input type="number" value="${order.quantity}" class="form-control form-control-sm" onchange="updateOrder(${order.id}, 'quantity', this.value)"></td>
+                <td><input type="number" step="0.01" value="${order.totalPrice}" class="form-control form-control-sm" onchange="updateOrder(${order.id}, 'totalPrice', this.value)"></td>
+                <td>${new Date(order.orderDate).toLocaleString()}</td>
+                <td>
+                    <button class="btn btn-danger btn-sm action-btn" onclick="deleteOrder(${order.id})">Delete</button>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
+    document.getElementById('addOrderForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const productId = document.getElementById('productId').value;
+        const quantity = document.getElementById('quantity').value;
+        const totalPrice = document.getElementById('totalPrice').value;
+
+        try {
+            const response = await fetch('/orders', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    productId: parseInt(productId),
+                    quantity: parseInt(quantity),
+                    totalPrice: parseFloat(totalPrice)
+                })
+            });
+            const newOrder = await response.json();
+            alert(`Order #${newOrder.id} placed successfully!`);
+            loadOrders();
+            this.reset();
+        } catch (error) {
+            console.error('Error placing order:', error);
+            alert('Failed to place order.');
+        }
+    });
+
+    async function deleteOrder(id) {
+        if (!confirm('Are you sure you want to delete this order?')) return;
+        try {
+            await fetch(`/orders/${id}`, { method: 'DELETE' });
+            alert('Order deleted successfully!');
+            loadOrders();
+        } catch (error) {
+            console.error('Error deleting order:', error);
+            alert('Failed to delete order.');
+        }
+    }
+
+    async function updateOrder(id, field, value) {
+        try {
+            const body = {};
+            body[field] = value;
+            await fetch(`/orders/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            alert('Order updated successfully!');
+            loadOrders();
+        } catch (error) {
+            console.error('Error updating order:', error);
+            alert('Failed to update order.');
+        }
+    }
+
+    window.onload = loadOrders;
+</script>
+
+</body>

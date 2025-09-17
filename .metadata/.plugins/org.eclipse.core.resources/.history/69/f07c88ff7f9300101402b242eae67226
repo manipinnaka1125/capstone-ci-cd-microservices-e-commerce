@@ -1,0 +1,25 @@
+# Stage 1: Build using Maven image
+FROM maven:3.9.6-eclipse-temurin-17 AS build
+
+WORKDIR /app
+
+# Copy pom.xml and source code
+COPY pom.xml .
+COPY src ./src
+
+# Build the JAR
+RUN mvn clean package -DskipTests
+
+# Stage 2: Run using JDK slim image
+FROM eclipse-temurin:17-jdk-slim
+
+WORKDIR /app
+
+# Copy the built JAR from previous stage
+COPY --from=build /app/target/*.jar customer-service.jar
+
+# Expose Spring Boot port
+EXPOSE 8081
+
+# Run the JAR
+ENTRYPOINT ["java","-jar","customer-service.jar"]

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Microservices Dashboard</title>
+
+<!-- Bootstrap CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+body {
+    font-family: 'Roboto', sans-serif;
+    background-color: #f1f5f9;
+}
+.hero {
+    background-color: #6f42c1;
+    color: white;
+    padding: 40px 20px;
+    border-radius: 10px;
+    text-align: center;
+    margin-bottom: 30px;
+}
+.hero h1 { font-weight: bold; }
+.dashboard-cards .card {
+    transition: transform 0.3s;
+    cursor: pointer;
+}
+.dashboard-cards .card:hover {
+    transform: scale(1.05);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+.card-icon {
+    font-size: 40px;
+    margin-bottom: 10px;
+}
+.status-indicator {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-left: 5px;
+}
+#last-refreshed {
+    font-size: 0.9rem;
+    color: #555;
+    margin-top: 10px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- Hero Section -->
+    <div class="hero">
+        <h1>Microservices Dashboard</h1>
+        <p>Monitor and manage all microservices from a single interactive dashboard. Click a card to open the service in a new tab.</p>
+        <div id="last-refreshed">Last refreshed: --</div>
+    </div>
+
+    <!-- Dashboard Metrics -->
+    <div class="row mb-4 text-center">
+        <div class="col-md-3">
+            <div class="card shadow p-3">
+                <h5>Total Products</h5>
+                <p id="metric-products" class="h3">--</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow p-3">
+                <h5>Total Orders</h5>
+                <p id="metric-orders" class="h3">--</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow p-3">
+                <h5>Total Customers</h5>
+                <p id="metric-customers" class="h3">--</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow p-3">
+                <h5>Total Services</h5>
+                <p id="metric-services" class="h3">5</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Cards -->
+    <div class="row dashboard-cards g-4 text-center">
+        <div class="col-md-3">
+            <div class="card shadow p-4" onclick="openInNewTab('http://localhost:8081/products.html')" data-bs-toggle="tooltip" title="Manage all products">
+                <div class="card-icon text-success"><i class="fas fa-box"></i>
+                    <span id="status-products" class="status-indicator bg-secondary"></span>
+                </div>
+                <h5 class="card-title">Products</h5>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow p-4" onclick="openInNewTab('http://localhost:8082/orders.html')" data-bs-toggle="tooltip" title="Manage all orders">
+                <div class="card-icon text-primary"><i class="fas fa-shopping-cart"></i>
+                    <span id="status-orders" class="status-indicator bg-secondary"></span>
+                </div>
+                <h5 class="card-title">Orders</h5>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow p-4" onclick="openInNewTab('http://localhost:8083/customers.html')" data-bs-toggle="tooltip" title="Manage customers">
+                <div class="card-icon text-info"><i class="fas fa-users"></i>
+                    <span id="status-customers" class="status-indicator bg-secondary"></span>
+                </div>
+                <h5 class="card-title">Customers</h5>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow p-4" onclick="openInNewTab('http://localhost:8084/inventory.html')" data-bs-toggle="tooltip" title="Manage inventory">
+                <div class="card-icon text-warning"><i class="fas fa-warehouse"></i>
+                    <span id="status-inventory" class="status-indicator bg-secondary"></span>
+                </div>
+                <h5 class="card-title">Inventory</h5>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow p-4" onclick="openInNewTab('http://localhost:8761/')" data-bs-toggle="tooltip" title="Eureka Server - view all microservices">
+                <div class="card-icon text-danger"><i class="fas fa-server"></i>
+                    <span id="status-eureka" class="status-indicator bg-secondary"></span>
+                </div>
+                <h5 class="card-title">Eureka Server</h5>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+const services = [
+    { id: 'products', url: 'http://localhost:8081/products.html', api: 'http://localhost:8081/products' },
+    { id: 'orders', url: 'http://localhost:8082/orders.html', api: 'http://localhost:8082/orders' },
+    { id: 'customers', url: 'http://localhost:8083/customers.html', api: 'http://localhost:8083/customers' },
+    { id: 'inventory', url: 'http://localhost:8084/inventory.html', api: 'http://localhost:8084/inventory' },
+    { id: 'eureka', url: 'http://localhost:8761/', api: 'http://localhost:8761/eureka/apps' }
+];
+
+function openInNewTab(url) {
+    window.open(url, '_blank');
+}
+
+// Initialize tooltips
+const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+const tooltipList = [...tooltipTriggerList].map(t => new bootstrap.Tooltip(t));
+
+async function checkServiceStatus() {
+    for (const s of services) {
+        const indicator = document.getElementById(`status-${s.id}`);
+        try {
+            const res = await fetch(s.api, { method: 'GET' });
+            if (res.ok) indicator.className = 'status-indicator bg-success';
+            else indicator.className = 'status-indicator bg-danger';
+        } catch (err) {
+            indicator.className = 'status-indicator bg-danger';
+        }
+    }
+    document.getElementById('last-refreshed').innerText = `Last refreshed: ${new Date().toLocaleTimeString()}`;
+}
+
+// Example metrics fetch (dummy for now)
+async function fetchMetrics() {
+    try {
+        const products = await (await fetch('http://localhost:8081/products')).json();
+        const orders = await (await fetch('http://localhost:8082/orders')).json();
+        const customers = await (await fetch('http://localhost:8083/customers')).json();
+        document.getElementById('metric-products').innerText = products.length;
+        document.getElementById('metric-orders').innerText = orders.length;
+        document.getElementById('metric-customers').innerText = customers.length;
+    } catch(err){
+        console.log('Error fetching metrics', err);
+    }
+}
+
+// Refresh every 30 seconds
+async function refreshDashboard() {
+    await checkServiceStatus();
+    await fetchMetrics();
+}
+window.onload = () => {
+    refreshDashboard();
+    setInterval(refreshDashboard, 30000);
+};
+</script>
+
+</body>
+</html>

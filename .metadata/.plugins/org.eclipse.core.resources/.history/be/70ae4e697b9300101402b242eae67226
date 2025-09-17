@@ -1,0 +1,47 @@
+package com.ecommerce.orderservice.service;
+
+import com.ecommerce.orderservice.model.Order;
+import com.ecommerce.orderservice.repository.OrderRepository;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+@Service
+public class OrderService {
+
+    private final OrderRepository repository;
+
+    public OrderService(OrderRepository repository) {
+        this.repository = repository;
+    }
+
+    public List<Order> getAllOrders() {
+        return repository.findAll();
+    }
+
+    public Order getOrderById(Long id) {
+        return repository.findById(id).orElse(null);
+    }
+
+    public Order placeOrder(Order order) {
+        return repository.save(order);
+    }
+    public Order updateOrder(Long id, Map<String, Object> updates) {
+        Optional<Order> optionalOrder = repository.findById(id);
+        if (optionalOrder.isPresent()) {
+            Order order = optionalOrder.get();
+            if (updates.containsKey("quantity")) 
+                order.setQuantity((Integer) updates.get("quantity"));
+            if (updates.containsKey("totalPrice"))
+                order.setTotalPrice(Double.valueOf(updates.get("totalPrice").toString()));
+            return repository.save(order);
+        }
+        return null;
+    }
+
+    public void deleteOrder(Long id) {
+        repository.deleteById(id);
+    }
+}

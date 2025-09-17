@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Microservices Dashboard</title>
+
+<!-- Bootstrap CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+body {
+    font-family: 'Roboto', sans-serif;
+    background: #f4f7f9;
+    color: #333;
+}
+.hero {
+    background: linear-gradient(to right, #6f42c1, #8e44ad);
+    color: white;
+    padding: 50px 20px;
+    border-radius: 12px;
+    text-align: center;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+}
+.hero h1 { font-weight: 700; }
+.dashboard-cards .card {
+    transition: transform 0.3s, box-shadow 0.3s;
+    cursor: pointer;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+}
+.dashboard-cards .card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 25px rgba(0,0,0,0.2);
+}
+.card-icon {
+    font-size: 50px;
+    margin-bottom: 10px;
+}
+.status-indicator {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-left: 8px;
+}
+#last-refreshed {
+    font-size: 0.95rem;
+    color: #eee;
+    margin-top: 10px;
+}
+.metric-card {
+    background: linear-gradient(145deg, #fff, #f0f3f7);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 6px 12px rgba(0,0,0,0.05);
+    transition: all 0.3s;
+}
+.metric-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+}
+.metric-card h5 {
+    font-weight: 500;
+    color: #555;
+}
+.metric-card p {
+    font-weight: 700;
+    font-size: 1.8rem;
+    margin: 0;
+    color: #222;
+}
+.search-bar {
+    max-width: 400px;
+    margin: 20px auto;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- Hero Section -->
+    <div class="hero">
+        <h1>Microservices Dashboard</h1>
+        <p>Monitor all microservices from a single interactive dashboard.</p>
+        <div class="d-flex justify-content-center align-items-center mt-3">
+            <button class="btn btn-light me-2" onclick="refreshDashboard()"><i class="fas fa-sync-alt"></i> Refresh</button>
+            <div id="last-refreshed">Last refreshed: --</div>
+        </div>
+    </div>
+
+    <!-- Metrics -->
+    <div class="row text-center mb-4">
+        <div class="col-md-3">
+            <div class="metric-card">
+                <h5>Total Products</h5>
+                <p id="metric-products">--</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="metric-card">
+                <h5>Total Orders</h5>
+                <p id="metric-orders">--</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="metric-card">
+                <h5>Total Customers</h5>
+                <p id="metric-customers">--</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="metric-card">
+                <h5>Total Services</h5>
+                <p id="metric-services">5</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search / Filter -->
+    <div class="search-bar">
+        <input type="text" id="searchInput" class="form-control" placeholder="Search services...">
+    </div>
+
+    <!-- Service Cards -->
+    <div class="row dashboard-cards g-4" id="service-cards">
+        <!-- Example Card -->
+        <div class="col-md-3 service-card" data-name="products">
+            <div class="card shadow p-4 text-center" onclick="openInNewTab('http://localhost:8081/products.html')" data-bs-toggle="tooltip" title="Manage all products">
+                <div class="card-icon text-success"><i class="fas fa-box"></i>
+                    <span id="status-products" class="status-indicator bg-secondary"></span>
+                </div>
+                <h5 class="card-title">Products</h5>
+            </div>
+        </div>
+        <div class="col-md-3 service-card" data-name="orders">
+            <div class="card shadow p-4 text-center" onclick="openInNewTab('http://localhost:8082/orders.html')" data-bs-toggle="tooltip" title="Manage all orders">
+                <div class="card-icon text-primary"><i class="fas fa-shopping-cart"></i>
+                    <span id="status-orders" class="status-indicator bg-secondary"></span>
+                </div>
+                <h5 class="card-title">Orders</h5>
+            </div>
+        </div>
+        <div class="col-md-3 service-card" data-name="customers">
+            <div class="card shadow p-4 text-center" onclick="openInNewTab('http://localhost:8083/customers.html')" data-bs-toggle="tooltip" title="Manage customers">
+                <div class="card-icon text-info"><i class="fas fa-users"></i>
+                    <span id="status-customers" class="status-indicator bg-secondary"></span>
+                </div>
+                <h5 class="card-title">Customers</h5>
+            </div>
+        </div>
+        <div class="col-md-3 service-card" data-name="inventory">
+            <div class="card shadow p-4 text-center" onclick="openInNewTab('http://localhost:8084/inventory.html')" data-bs-toggle="tooltip" title="Manage inventory">
+                <div class="card-icon text-warning"><i class="fas fa-warehouse"></i>
+                    <span id="status-inventory" class="status-indicator bg-secondary"></span>
+                </div>
+                <h5 class="card-title">Inventory</h5>
+            </div>
+        </div>
+        <div class="col-md-3 service-card" data-name="eureka">
+            <div class="card shadow p-4 text-center" onclick="openInNewTab('http://localhost:8761/')" data-bs-toggle="tooltip" title="Eureka Server">
+                <div class="card-icon text-danger"><i class="fas fa-server"></i>
+                    <span id="status-eureka" class="status-indicator bg-secondary"></span>
+                </div>
+                <h5 class="card-title">Eureka Server</h5>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+const services = [
+    { id: 'products', url: 'http://localhost:8081/products.html', api: 'http://localhost:8081/products' },
+    { id: 'orders', url: 'http://localhost:8082/orders.html', api: 'http://localhost:8082/orders' },
+    { id: 'customers', url: 'http://localhost:8083/customers.html', api: 'http://localhost:8083/customers' },
+    { id: 'inventory', url: 'http://localhost:8084/inventory.html', api: 'http://localhost:8084/inventory/all' },
+    { id: 'eureka', url: 'http://localhost:8761/', api: 'http://localhost:8761/eureka/apps' }
+];
+
+function openInNewTab(url) {
+    window.open(url, '_blank');
+}
+
+// Tooltips
+const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+const tooltipList = [...tooltipTriggerList].map(t => new bootstrap.Tooltip(t));
+
+// Check service status
+async function checkServiceStatus() {
+    for (const s of services) {
+        const indicator = document.getElementById(`status-${s.id}`);
+        try {
+            const res = await fetch(s.api, { method: 'GET' });
+            if (res.ok) indicator.className = 'status-indicator bg-success';
+            else indicator.className = 'status-indicator bg-danger';
+        } catch (err) {
+            indicator.className = 'status-indicator bg-danger';
+        }
+    }
+    document.getElementById('last-refreshed').innerText = `Last refreshed: ${new Date().toLocaleTimeString()}`;
+}
+
+// Fetch metrics
+async function fetchMetrics() {
+    try {
+        const products = await (await fetch('http://localhost:8081/products')).json();
+        const orders = await (await fetch('http://localhost:8082/orders')).json();
+        const customers = await (await fetch('http://localhost:8083/customers')).json();
+        const inventory = await (await fetch('http://localhost:8084/inventory/all')).json();
+
+        document.getElementById('metric-products').innerText = products.length;
+        document.getElementById('metric-orders').innerText = orders.length;
+        document.getElementById('metric-customers').innerText = customers.length;
+        document.getElementById('metric-services').innerText = services.length;
+
+    } catch(err){
+        console.log('Error fetching metrics', err);
+    }
+}
+
+// Refresh dashboard
+async function refreshDashboard() {
+    await checkServiceStatus();
+    await fetchMetrics();
+}
+
+// Filter services
+document.getElementById('searchInput').addEventListener('input', function() {
+    const query = this.value.toLowerCase();
+    document.querySelectorAll('.service-card').forEach(card => {
+        const name = card.dataset.name.toLowerCase();
+        card.style.display = name.includes(query) ? 'block' : 'none';
+    });
+});
+
+// Initial load
+window.onload = () => {
+    refreshDashboard();
+    setInterval(refreshDashboard, 30000);
+};
+</script>
+
+</body>
+</html>
